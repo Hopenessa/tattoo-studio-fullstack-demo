@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Local Telegram simulator</title>
+    <style>
+      body {
+        margin: 0;
+        background: #10110f;
+        color: #eee;
+        font: 16px/1.5 system-ui;
+      }
+      main {
+        max-width: 850px;
+        margin: auto;
+        padding: 24px;
+      }
+      a {
+        color: #edc451;
+      }
+      nav,
+      .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px 0;
+      }
+      button,
+      input {
+        font: inherit;
+        padding: 9px;
+        border: 1px solid #78683f;
+        background: #222;
+        color: #eee;
+        border-radius: 5px;
+      }
+      button {
+        cursor: pointer;
+      }
+      article {
+        background: #1c1e19;
+        padding: 18px;
+        margin: 16px 0;
+        border: 1px solid #51462e;
+        border-radius: 7px;
+      }
+      pre {
+        white-space: pre-wrap;
+        font: inherit;
+      }
+      #status {
+        color: #edc451;
+      }
+      .banner {
+        padding: 10px;
+        background: #edc451;
+        color: #111;
+      }
+      form {
+        display: flex;
+        gap: 8px;
+      }
+      input {
+        flex: 1;
+        min-width: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="banner">
+      LOCAL DEMO — this is not Telegram. All data is fictional; no external bot
+      is contacted.
+    </div>
+    <main>
+      <h1>Telegram bot simulator</h1>
+      <nav>
+        <a href="http://127.0.0.1:5194" target="_blank" rel="noreferrer"
+          >Portfolio</a
+        ><a href="http://127.0.0.1:5195" target="_blank" rel="noreferrer"
+          >Studio Desk</a
+        >
+      </nav>
+      <p>
+        Approve matching login requests here. Booking notifications and the
+        bot's inline actions use the real application handlers over a simulated
+        local transport.
+      </p>
+      <nav id="commands"></nav>
+      <form id="form">
+        <input
+          id="command"
+          aria-label="Bot command"
+          value="/menu"
+          maxlength="500"
+        /><button>Send command</button>
+      </form>
+      <p id="status" role="status"></p>
+      <div id="messages"></div>
+    </main>
+    <script>
+      const commands = [
+        "/menu",
+        "/today",
+        "/week",
+        "/available",
+        "/consultations",
+        "/security",
+        "/help",
+      ];
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      async function post(path, data) {
+        const response = await fetch(path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        if (!response.ok)
+          throw Error(
+            "The action is stale or unavailable. Reopen its bot view.",
+          );
+        await refresh();
+      }
+      const nav = document.querySelector("#commands");
+      for (const text of commands) {
+        const button = document.createElement("button");
+        button.textContent = text;
+        button.onclick = () => post("/command", { text }).catch(error);
+        nav.append(button);
+      }
+      function error(e) {
+        document.querySelector("#status").textContent = e.message;
+      }
+      document.querySelector("#form").onsubmit = (e) => {
+        e.preventDefault();
+        post("/command", {
+          text: document.querySelector("#command").value,
+        }).catch(error);
+      };
+      let previous = "";
+      async function refresh() {
+        const state = await (await fetch("/state")).json();
+        const signature = JSON.stringify(state);
+        if (signature === previous) return;
+        previous = signature;
+        document.querySelector("#status").textContent = state.toast || "";
+        document.querySelector("#messages").innerHTML = state.messages
+          .slice()
+          .reverse()
+          .map(
+            (m) =>
+              "<article><pre>" +
+              esc(m.text) +
+              '</pre><div class="buttons">' +
+              (m.reply_markup?.inline_keyboard || [])
+                .flat()
+                .map((b) =>
+                  b.callback_data
+                    ? '<button data-message="' +
+                      m.message_id +
+                      '" data-callback="' +
+                      esc(b.callback_data) +
+                      '">' +
+                      esc(b.text) +
+                      "</button>"
+                    : "<span>" +
+                      esc(b.text) +
+                      " (external link disabled in demo)</span>",
+                )
+                .join("") +
+              "</div></article>",
+          )
+          .join("");
+      }
+      document.querySelector("#messages").onclick = (e) => {
+        const button = e.target.closest("button[data-callback]");
+        if (button)
+          post("/callback", {
+            messageId: Number(button.dataset.message),
+            data: button.dataset.callback,
+          }).catch(error);
+      };
+      refresh().catch(error);
+      setInterval(() => refresh().catch(error), 1000);
+    </script>
+  </body>
+</html>

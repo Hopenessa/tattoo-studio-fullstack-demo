@@ -1,0 +1,38 @@
+{
+  "name": "tattoo-studio-fullstack-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node demo/start.mjs",
+    "build": "tsc -b && vite build --configLoader native && node scripts/prerender.mjs",
+    "preview": "vite preview --configLoader native --host 127.0.0.1",
+    "dev:api": "node demo/start.mjs",
+    "dev:admin": "node demo/start.mjs",
+    "build:admin": "tsc -p admin/tsconfig.json && vite build --config admin/vite.config.mjs --configLoader native",
+    "test:booking": "node --import ./demo/test-env.mjs --test server/*.test.mjs demo/*.test.mjs",
+    "start:api": "node demo/start.mjs",
+    "backup:create": "node --env-file=.env scripts/booking-backup.mjs create",
+    "backup:verify": "node --env-file=.env scripts/booking-backup.mjs verify",
+    "backup:restore": "node --env-file=.env scripts/booking-backup.mjs restore",
+    "demo": "node demo/start.mjs",
+    "audit:publication": "node scripts/publication.mjs audit",
+    "package:publication": "node scripts/publication.mjs package"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-awesome-reveal": "^4.3.1",
+    "react-dom": "^18.3.1",
+    "styled-components": "^6.1.13"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "babel-plugin-styled-components": "^2.3.1",
+    "prettier": "^3.9.10",
+    "typescript": "~5.6.2",
+    "vite": "^6.0.1"
+  },
+  "description": "Isolated local full-stack tattoo studio demo with fictional data and simulated Telegram"
+}
