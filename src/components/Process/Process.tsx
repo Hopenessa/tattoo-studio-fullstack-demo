@@ -1,7 +1,6 @@
 import { Section } from "./Process.styles";
 import { services } from "../../data/portfolio";
-import { Container } from "../Shared";
-import { Fade } from "react-awesome-reveal";
+import { Container, Eyebrow, Title } from "../Shared";
 
 function ServiceIcon({ kind }: { kind: (typeof services)[number]["icon"] }) {
   return (
@@ -48,28 +47,28 @@ function ServiceIcon({ kind }: { kind: (typeof services)[number]["icon"] }) {
     </svg>
   );
 }
+const serviceDetails = {
+  star: "Bring an idea or a reference. The demo artist will draw an original piece around it.",
+  moon: "Discuss your existing tattoo with the demo artist to see what can work over it.",
+  sun: "Talk through the design, placement, and size before requesting a session.",
+  branch:
+    "After your appointment, the demo artist will share instructions for caring for your new tattoo.",
+} satisfies Record<(typeof services)[number]["icon"], string>;
+
 export function Process() {
   return (
     <Section id="process" aria-labelledby="services-title">
       <Container>
-        <h2 id="services-title">03 / Services</h2>
+        <Eyebrow>03 / Services</Eyebrow>
+        <Title id="services-title">Ways to work together</Title>
         <div className="services">
-          <Fade
-            cascade
-            duration={900}
-            damping={0.35}
-            triggerOnce
-            fraction={0.15}
-            className="service-reveal"
-          >
-            {services.map((service) => (
-              <article key={service.icon}>
-                <ServiceIcon kind={service.icon} />
-                <h3>{service.title}</h3>
-                <p>{service.text}</p>
-              </article>
-            ))}
-          </Fade>
+          {services.map((service) => (
+            <article key={service.icon}>
+              <ServiceIcon kind={service.icon} />
+              <h3>{service.title}</h3>
+              <p>{serviceDetails[service.icon]}</p>
+            </article>
+          ))}
         </div>
       </Container>
     </Section>

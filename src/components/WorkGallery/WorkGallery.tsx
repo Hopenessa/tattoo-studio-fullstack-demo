@@ -1,321 +1,331 @@
-import { Section } from "./WorkGallery.styles";
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { works, type Work } from "../../data/portfolio";
 import { Container, Eyebrow, Title } from "../Shared";
+import { Section } from "./WorkGallery.styles";
+
+function Arrow({ direction }: { direction: -1 | 1 }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={direction < 0 ? "m14 6-6 6 6 6" : "m10 6 6 6-6 6"} />
+    </svg>
+  );
+}
 
 export function WorkGallery() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [selected, setSelected] = useState<Work>(works[0]);
-  const [page, setPage] = useState(1);
-  const [animating, setAnimating] = useState(false);
-  const [resetting, setResetting] = useState(false);
-  const pageCount = Math.ceil(works.length / 4);
-  const currentPage = (page - 1 + pageCount) % Math.max(pageCount, 1);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const photo = useRef<HTMLImageElement>(null);
+  const origin = useRef<{ index: number; button: HTMLButtonElement } | null>(
+    null,
+  );
+  const motion = useRef<Animation | null>(null);
+  const overflow = useRef("");
+  const closing = useRef(false);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [zoomed, setZoomed] = useState(false);
+  const selected = works[index];
 
-  const slides =
-    pageCount > 1
-      ? [
-          pageCount - 1,
-          ...Array.from({ length: pageCount }, (_, index) => index),
-          0,
-        ]
-      : [0];
-  const gallery = useRef<HTMLDivElement>(null);
-  const nextAdvanceAt = useRef<number | null>(null);
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [inView, setInView] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const [tabVisible, setTabVisible] = useState(true);
-  useEffect(() => {
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updateMotion = () => setReducedMotion(motion.matches);
-    const updateVisibility = () => setTabVisible(!document.hidden);
-    updateMotion();
-    updateVisibility();
-    motion.addEventListener("change", updateMotion);
-    document.addEventListener("visibilitychange", updateVisibility);
-    const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.25 },
-    );
-    if (gallery.current) observer.observe(gallery.current);
-    return () => {
-      observer.disconnect();
-      motion.removeEventListener("change", updateMotion);
-      document.removeEventListener("visibilitychange", updateVisibility);
-    };
-  }, []);
-  useEffect(() => {
-    if (!animating) return;
-    const timer = window.setTimeout(
-      () => {
-        if (page === 0 || page === pageCount + 1) {
-          setResetting(true);
-          setPage(page === 0 ? pageCount : 1);
-        }
-        setAnimating(false);
-      },
-      reducedMotion ? 0 : 720,
-    );
-    return () => window.clearTimeout(timer);
-  }, [animating, page, pageCount, reducedMotion]);
-  useEffect(() => {
-    if (!resetting) return;
-    let secondFrame = 0;
-    const firstFrame = window.requestAnimationFrame(() => {
-      secondFrame = window.requestAnimationFrame(() => setResetting(false));
-    });
-    return () => {
-      window.cancelAnimationFrame(firstFrame);
-      window.cancelAnimationFrame(secondFrame);
-    };
-  }, [resetting]);
-  useEffect(() => {
+  useEffect(
+    () => () => {
+      motion.current?.cancel();
+      if (origin.current) document.body.style.overflow = overflow.current;
+    },
+    [],
+  );
+
+  function transitionPhoto(reverse: boolean, source: HTMLButtonElement) {
+    const target = photo.current;
     if (
-      pageCount < 2 ||
-      hovered ||
-      focused ||
-      dialogOpen ||
-      !inView ||
-      reducedMotion ||
-      !tabVisible
-    ) {
-      nextAdvanceAt.current = null;
+      !target ||
+      !source.isConnected ||
+      typeof target.animate !== "function" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
       return;
-    }
-
-    if (resetting) return;
-    const now = performance.now();
-    nextAdvanceAt.current ??= now + 3300;
-    const timer = window.setTimeout(
-      () => {
-        nextAdvanceAt.current = performance.now() + 4000;
-        setAnimating(true);
-        setPage((previous) => previous + 1);
+    motion.current?.cancel();
+    const from = source.getBoundingClientRect();
+    const to = target.getBoundingClientRect();
+    if (
+      !to.width ||
+      !to.height ||
+      !from.width ||
+      !from.height ||
+      from.bottom < 0 ||
+      from.top > window.innerHeight
+    )
+      return;
+    const scale = Math.min(from.width / to.width, from.height / to.height);
+    const x = from.left + from.width / 2 - to.left - to.width / 2;
+    const y = from.top + from.height / 2 - to.top - to.height / 2;
+    const thumbnail = {
+      transform: `translate(${x}px, ${y}px) scale(${scale})`,
+      opacity: 0.6,
+    };
+    const full = { transform: "none", opacity: 1 };
+    const animation = target.animate(
+      reverse ? [full, thumbnail] : [thumbnail, full],
+      {
+        duration: reverse ? 200 : 290,
+        easing: "cubic-bezier(.22, 1, .36, 1)",
+        fill: reverse ? "forwards" : "none",
       },
-      Math.max(0, nextAdvanceAt.current - now),
     );
-    return () => window.clearTimeout(timer);
-  }, [
-    page,
-    pageCount,
-    resetting,
-    hovered,
-    focused,
-    dialogOpen,
-    inView,
-    reducedMotion,
-    tabVisible,
-  ]);
-  function changePage(direction: number) {
-    if (animating || resetting || pageCount < 2) return;
-    nextAdvanceAt.current = performance.now() + 4000;
-    setAnimating(true);
-    setPage((previous) => previous + direction);
+    motion.current = animation;
+    return animation;
   }
-  function show(work: Work) {
-    setSelected(work);
-    setDialogOpen(true);
-    dialog.current?.showModal();
-  }
-  function changeArtwork(direction: number) {
-    setSelected((previous) => {
-      const index = works.findIndex((work) => work.id === previous.id);
-      return works[(index + direction + works.length) % works.length];
+
+  function show(work: Work, button: HTMLButtonElement) {
+    const currentDialog = dialog.current;
+    if (!currentDialog || currentDialog.open) return;
+    const next = works.indexOf(work);
+    origin.current = { index: next, button };
+    overflow.current = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    flushSync(() => {
+      setIndex(next);
+      setZoomed(false);
     });
+    currentDialog.showModal();
+    closeButton.current?.focus({ preventScroll: true });
+    transitionPhoto(false, button);
   }
+
+  async function close() {
+    const currentDialog = dialog.current;
+    if (!currentDialog?.open || closing.current) return;
+    closing.current = true;
+    const source = origin.current;
+    if (!zoomed && source?.index === index) {
+      const animation = transitionPhoto(true, source.button);
+      if (animation) await animation.finished.catch(() => undefined);
+    }
+    currentDialog.close();
+  }
+
+  function restore() {
+    motion.current?.cancel();
+    motion.current = null;
+    closing.current = false;
+    touch.current = null;
+    document.body.style.overflow = overflow.current;
+    origin.current?.button.focus({ preventScroll: true });
+    origin.current = null;
+  }
+
+  function changeArtwork(direction: -1 | 1) {
+    if (closing.current) return;
+    motion.current?.cancel();
+    setZoomed(false);
+    setIndex(
+      (previous) => (previous + direction + works.length) % works.length,
+    );
+  }
+
+  function card(work: Work, featured = false) {
+    return (
+      <article className={featured ? "card featured" : "card"} key={work.id}>
+        <button
+          className="image"
+          type="button"
+          onClick={(event) => show(work, event.currentTarget)}
+          aria-label={"View " + work.title}
+          aria-haspopup="dialog"
+        >
+          <img
+            src={work.image}
+            alt={work.alt}
+            loading="lazy"
+            decoding="async"
+          />
+        </button>
+        <div className="card-caption">
+          <h3>{work.title}</h3>
+          <p>{work.category}</p>
+        </div>
+      </article>
+    );
+  }
+
   return (
-    <Section id="work">
+    <Section id="work" aria-labelledby="gallery-title">
       <Container>
-        <div className="heading">
-          <div>
-            <Eyebrow>01 / My works</Eyebrow>
-            <Title>Drawn with intention</Title>
+        <Eyebrow>01 / Selected tattoos</Eyebrow>
+        <Title id="gallery-title">Drawn with intention</Title>
+        <div className="selection">
+          {card(works[0], true)}
+          <div className="side-works">
+            {works.slice(1, 3).map((work) => card(work))}
           </div>
         </div>
-        <div
-          className="gallery"
-          ref={gallery}
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
-          onFocusCapture={() => setFocused(true)}
-          onBlurCapture={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget))
-              setFocused(false);
-          }}
-        >
-          <div
-            className="viewport"
-            id="work-pages"
-            aria-label="Selected artwork"
+        <div className="gallery-actions">
+          <button
+            type="button"
+            className="view-all"
+            aria-expanded={expanded}
+            aria-controls="all-tattoos"
+            onClick={() => setExpanded(!expanded)}
           >
-            <div
-              className="track"
-              style={{
-                transform: `translateX(-${(pageCount > 1 ? page : 0) * 100}%)`,
-              }}
-              data-resetting={resetting}
-            >
-              {slides.map((pageIndex, slideIndex) => (
-                <div
-                  className="grid"
-                  key={slideIndex}
-                  ref={(element) => {
-                    element?.toggleAttribute(
-                      "inert",
-                      slideIndex !== (pageCount > 1 ? page : 0),
-                    );
-                  }}
-                  aria-hidden={slideIndex !== (pageCount > 1 ? page : 0)}
-                >
-                  {works.slice(pageIndex * 4, pageIndex * 4 + 4).map((work) => (
-                    <article className="card" key={work.id}>
-                      <button
-                        className="image"
-                        onClick={() => show(work)}
-                        aria-label={"View " + work.title}
-                      >
-                        <img src={work.image} alt={work.alt} loading="lazy" />
-                      </button>
-                      <h3>{work.title}</h3>
-                      <p>{work.category}</p>
-                    </article>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-          {pageCount > 1 && (
-            <div className="controls" aria-label="Gallery navigation">
-              <span
-                className="page-status"
-                role="status"
-                aria-live={focused ? "polite" : "off"}
-                aria-atomic="true"
-              >
-                {currentPage + 1} / {pageCount}
-              </span>
-              <div className="rail">
-                <button
-                  type="button"
-                  aria-label="Previous four works"
-                  aria-controls="work-pages"
-                  onClick={() => changePage(-1)}
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    aria-hidden="true"
-                  >
-                    <path d="m14 6-6 6 6 6" />
-                  </svg>
-                </button>
-              </div>
-              <div className="rail">
-                <button
-                  type="button"
-                  aria-label="Next four works"
-                  aria-controls="work-pages"
-                  onClick={() => changePage(1)}
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    aria-hidden="true"
-                  >
-                    <path d="m10 6 6 6-6 6" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          )}
+            {expanded
+              ? "Show fewer tattoos"
+              : `View all ${works.length} tattoos`}
+            <span aria-hidden="true">{expanded ? "−" : "+"}</span>
+          </button>
+        </div>
+        <div id="all-tattoos" className="archive" hidden={!expanded}>
+          {expanded && works.slice(3).map((work) => card(work))}
         </div>
         <dialog
-          onClose={() => setDialogOpen(false)}
           ref={dialog}
-          aria-label={selected.title}
+          aria-label="Tattoo gallery"
+          onClose={restore}
+          onCancel={(event) => {
+            event.preventDefault();
+            void close();
+          }}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) void close();
+          }}
           onKeyDown={(event) => {
             if (event.altKey || event.ctrlKey || event.metaKey) return;
+            if (
+              zoomed &&
+              (event.target as HTMLElement).closest(".artwork-stage")
+            )
+              return;
             if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
               event.preventDefault();
               changeArtwork(event.key === "ArrowLeft" ? -1 : 1);
             }
           }}
-          onClick={(event) => {
-            const target = event.target as HTMLElement;
-            if (target.closest(".artwork-viewer, .artwork-caption, button"))
-              return;
-            dialog.current?.close();
-          }}
         >
-          <button
-            type="button"
-            className="close-artwork"
-            onClick={() => dialog.current?.close()}
-            aria-label="Close artwork"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              aria-hidden="true"
+          <div className="viewer-shell">
+            <div className="viewer-top">
+              <span className="viewer-label">Selected tattoos</span>
+              <div className="viewer-nav">
+                <button
+                  type="button"
+                  className="viewer-button zoom-button"
+                  aria-label="Zoom artwork"
+                  aria-pressed={zoomed}
+                  onClick={() => {
+                    motion.current?.cancel();
+                    setZoomed(!zoomed);
+                  }}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    aria-hidden="true"
+                  >
+                    <circle cx="10.5" cy="10.5" r="6.5" />
+                    <path d="m15.4 15.4 5 5M7.5 10.5h6" />
+                    {!zoomed && <path d="M10.5 7.5v6" />}
+                  </svg>
+                </button>
+                <button
+                  ref={closeButton}
+                  type="button"
+                  className="viewer-button"
+                  aria-label="Close artwork"
+                  onClick={() => void close()}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 6 12 12M18 6 6 18" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div
+              key={index + ":" + zoomed}
+              className="artwork-stage"
+              data-zoomed={zoomed}
+              role={zoomed ? "region" : undefined}
+              aria-label={
+                zoomed ? "Zoomed artwork, scroll to view details" : undefined
+              }
+              tabIndex={zoomed ? 0 : undefined}
+              onTouchStart={(event) => {
+                if (zoomed || event.touches.length !== 1) {
+                  touch.current = null;
+                  return;
+                }
+                touch.current = {
+                  x: event.touches[0].clientX,
+                  y: event.touches[0].clientY,
+                };
+              }}
+              onTouchCancel={() => {
+                touch.current = null;
+              }}
+              onTouchEnd={(event) => {
+                const start = touch.current;
+                touch.current = null;
+                if (!start || event.touches.length) return;
+                const end = event.changedTouches[0];
+                if (!end) return;
+                const x = end.clientX - start.x;
+                const y = end.clientY - start.y;
+                if (Math.abs(x) > 48 && Math.abs(x) > 1.5 * Math.abs(y))
+                  changeArtwork(x < 0 ? 1 : -1);
+              }}
             >
-              <path d="m6 6 12 12M18 6 6 18" />
-            </svg>
-          </button>
-          <div className="artwork-viewer">
-            <button
-              type="button"
-              className="artwork-arrow"
-              aria-label="Previous artwork"
-              aria-controls="artwork-image"
-              onClick={() => changeArtwork(-1)}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                aria-hidden="true"
-              >
-                <path d="m14 6-6 6 6 6" />
-              </svg>
-            </button>
-            <img id="artwork-image" src={selected.image} alt={selected.alt} />
-            <button
-              type="button"
-              className="artwork-arrow"
-              aria-label="Next artwork"
-              aria-controls="artwork-image"
-              onClick={() => changeArtwork(1)}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                aria-hidden="true"
-              >
-                <path d="m10 6 6 6-6 6" />
-              </svg>
-            </button>
+              <img
+                ref={photo}
+                id="artwork-image"
+                src={selected.image}
+                alt={selected.alt}
+                loading="lazy"
+                draggable={false}
+              />
+            </div>
+            <div className="viewer-bottom">
+              <div className="artwork-caption" role="status" aria-atomic="true">
+                <strong>{selected.title}</strong>
+                <span>
+                  {selected.category} · {index + 1} / {works.length}
+                </span>
+              </div>
+              <div className="viewer-nav">
+                <button
+                  type="button"
+                  className="viewer-button"
+                  aria-label="Previous artwork"
+                  aria-controls="artwork-image"
+                  onClick={() => changeArtwork(-1)}
+                >
+                  <Arrow direction={-1} />
+                </button>
+                <button
+                  type="button"
+                  className="viewer-button"
+                  aria-label="Next artwork"
+                  aria-controls="artwork-image"
+                  onClick={() => changeArtwork(1)}
+                >
+                  <Arrow direction={1} />
+                </button>
+              </div>
+            </div>
           </div>
-          <p
-            className="artwork-caption"
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            {selected.note}
-          </p>
         </dialog>
       </Container>
     </Section>

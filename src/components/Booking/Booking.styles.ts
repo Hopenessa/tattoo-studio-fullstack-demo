@@ -2,22 +2,43 @@ import { styled } from "styled-components";
 
 export const BookingDialog = styled.dialog`
   width: min(680px, 94vw);
-  padding: clamp(22px, 4vw, 40px);
+  --booking-padding: clamp(22px, 4vw, 40px);
+  padding: 0 var(--booking-padding) var(--booking-padding);
+  max-height: min(90vh, calc(100dvh - 24px));
+  overscroll-behavior: contain;
+  scroll-padding-top: 85px;
   border-color: #8e7136;
   border-radius: 4px;
+  .booking-heading {
+    z-index: 1;
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px var(--booking-padding);
+    margin: 0 calc(-1 * var(--booking-padding)) 15px;
+    border-bottom: 1px solid #554632;
+    background: #0c0c0c;
+  }
   h2 {
-    font-size: clamp(30px, 5vw, 42px);
-    margin-bottom: 12px;
+    font-size: clamp(27px, 5vw, 40px);
+    line-height: 1.08;
+    margin: 0;
   }
   .close {
-    float: none;
-    position: absolute;
-    right: 16px;
-    top: 12px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-size: 24px;
   }
   .intro {
     color: #bcb7aa;
-    margin: 0 35px 24px 0;
+    margin: 0 0 20px;
   }
   .choices,
   .pair {
@@ -40,7 +61,7 @@ export const BookingDialog = styled.dialog`
   }
   button:disabled {
     opacity: 0.5;
-    cursor: wait;
+    cursor: not-allowed;
   }
   label {
     display: grid;
@@ -100,7 +121,23 @@ export const BookingDialog = styled.dialog`
     font-size: 28px;
     color: #edc451;
   }
-  @media (max-width: 480px) {
+  @media (max-width: 540px) {
+    --booking-padding: 14px;
+    width: calc(100% - 12px);
+    max-width: calc(100% - 12px);
+    max-height: calc(100dvh - 12px);
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
+    button[type="submit"] {
+      width: 100%;
+    }
+    .choices button {
+      padding: 10px 5px;
+      font-size: 13px;
+    }
     .pair {
       grid-template-columns: 1fr;
       gap: 0;

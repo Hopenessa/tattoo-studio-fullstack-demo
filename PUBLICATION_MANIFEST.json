@@ -23,13 +23,13 @@
     },
     {
       "path": "src/components/Booking/Booking.styles.ts",
-      "bytes": 1933,
-      "sha256": "e9eca1a2d4d173eccc1ba316464d4144c62abcfb142b51f6946cccab38a02c6c"
+      "bytes": 2842,
+      "sha256": "c911320fde7c05147938973ddd45990e6f9b1e4db4f7e0db3d3c7294df17f5fe"
     },
     {
       "path": "src/components/Booking/Booking.tsx",
-      "bytes": 15252,
-      "sha256": "c5e2eb5a8d02de50458eb593aacb2579788f487d52c488ab3ca5d9790e6c99e8"
+      "bytes": 15385,
+      "sha256": "34d934a1e74180bff4bdfffec7d048aa6820de8d7d012da2d86690492ca9e754"
     },
     {
       "path": "src/components/Booking/Verification.tsx",
@@ -38,13 +38,13 @@
     },
     {
       "path": "src/components/Contact/Contact.styles.ts",
-      "bytes": 1067,
-      "sha256": "00a105815cd3c1a5cb081465621ad41dc093d0304f3b3d40470c0d3b7889d610"
+      "bytes": 1326,
+      "sha256": "ce9efd319607f9e6202ccacd52d3363712def4f1d54ef17c6f0f7ffa7f244214"
     },
     {
       "path": "src/components/Contact/Contact.tsx",
-      "bytes": 1859,
-      "sha256": "9a43cd298e4e01a31c5d9cf05c4ba0b2e0e21e66fc35e59b4be2d3491b729f91"
+      "bytes": 1640,
+      "sha256": "d3ee88f25ca9392e70d808e28d952bd65c2853929728dab89192ae2f7c000cb4"
     },
     {
       "path": "src/components/Contact/index.ts",
@@ -78,8 +78,8 @@
     },
     {
       "path": "src/components/GoTopButton/GoTopButton.styles.ts",
-      "bytes": 860,
-      "sha256": "498293f7e68792b65b15cc879fd6c324904ae5532829928a332ee9e2f6600e4b"
+      "bytes": 914,
+      "sha256": "78cb82f638c47c6efb90d62264498dd76144cf350064a1d17d84210377806eeb"
     },
     {
       "path": "src/components/GoTopButton/GoTopButton.tsx",
@@ -108,13 +108,13 @@
     },
     {
       "path": "src/components/Hero/Hero.styles.ts",
-      "bytes": 2172,
-      "sha256": "54bb1a711b81af707e30c31f733328516402d39acd51a0bfd8f8093e8c2d4e94"
+      "bytes": 3325,
+      "sha256": "ef7b58a9488bff1ea876820b04caefec4db75e0b5658335f06ed47ff8dc69a17"
     },
     {
       "path": "src/components/Hero/Hero.tsx",
-      "bytes": 2730,
-      "sha256": "6fd2cfefd27f295472dbfae0fd06cbbb9a9bbc5f5d27085d0806881355f34058"
+      "bytes": 1412,
+      "sha256": "4725de3b9774764a9922be2768964b9f0b6d7c61e31ffb201e0e5534aaa510f2"
     },
     {
       "path": "src/components/Hero/index.ts",
@@ -128,13 +128,13 @@
     },
     {
       "path": "src/components/Process/Process.styles.ts",
-      "bytes": 1216,
-      "sha256": "298ec25080c548653d29c704800e2db534484630b2130dab046335f366bc6d05"
+      "bytes": 1186,
+      "sha256": "2a902fa0c611f79bafe5eda987d7f3cb6eeb4b336376eea49ded1cf72d3f49ed"
     },
     {
       "path": "src/components/Process/Process.tsx",
-      "bytes": 2281,
-      "sha256": "0ade815f135b7512ce49a1dc57a0f0b561e5ffb87fd5232a2241b126e0343539"
+      "bytes": 2571,
+      "sha256": "8d0d83ff62a84aabdd34a1413d1493706635f8cc42f333712ac0a9382d8c1126"
     },
     {
       "path": "src/components/Shared/index.ts",
@@ -153,13 +153,18 @@
     },
     {
       "path": "src/components/WorkGallery/WorkGallery.styles.ts",
-      "bytes": 4748,
-      "sha256": "cb9f32e427b5645138355cd689800bf2d5836376768ee35c2d7754fb530c1294"
+      "bytes": 4263,
+      "sha256": "09042c71e416bc7d998c21cfb73c97e0b23aad22020a1c6082e293baa61f1301"
     },
     {
       "path": "src/components/WorkGallery/WorkGallery.tsx",
-      "bytes": 10464,
-      "sha256": "0c72815437df45388161a278f8e04e977d4e40903613d99adb12bbf0a6a95a79"
+      "bytes": 10936,
+      "sha256": "8e39c0c3203327a304239570c7ccf2690da62411200fdba4437c0a5de971c800"
+    },
+    {
+      "path": "src/data/portfolio.ts",
+      "bytes": 4201,
+      "sha256": "5f970030a0a92e81c14badcefa2c81a010f03577930daaafeb71dcbc78111156"
     },
     {
       "path": "src/entry-server.tsx",
@@ -438,8 +443,8 @@
     },
     {
       "path": "scripts/publication.mjs",
-      "bytes": 3924,
-      "sha256": "cc0545ff67d2f92d0df66a461d3297c52d6980283e3e3910e5a747d4dd3394fd"
+      "bytes": 4155,
+      "sha256": "987d74a7ca583514218680a5a4e4b2f24ae259e4112019d46a133571f3568353"
     },
     {
       "path": "scripts/strip-public-metadata.mjs",

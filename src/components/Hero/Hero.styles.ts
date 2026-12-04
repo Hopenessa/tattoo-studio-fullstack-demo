@@ -1,104 +1,154 @@
 import { styled } from "styled-components";
 import { Container } from "../Shared";
-import { Eyebrow } from "../Shared";
 import { theme } from "../../styles/theme";
 
 export const Section = styled.section`
-  position: relative;
-  overflow: hidden;
   border-bottom: 1px solid #40351e;
   ${Container} {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     align-items: center;
-    min-height: 700px;
-    gap: 50px;
-    padding-top: 65px;
-    padding-bottom: 70px;
+    gap: clamp(32px, 6vw, 90px);
+    padding-block: clamp(26px, 4vw, 64px);
+  }
+  .hero-kicker {
+    display: none;
   }
   h1 {
-    font-family: "Tinos", serif;
-    font-size: clamp(32px, 5vw, 72px);
+    font-family: "Tinos", Georgia, serif;
+    font-style: italic;
+    font-size: clamp(40px, 6vw, 88px);
     letter-spacing: -0.065em;
-    line-height: 0.93;
-    margin-bottom: 30px;
+    line-height: 0.91;
+    margin: 0 0 20px;
+    color: ${theme.colors.gold};
     padding: 0.08em 0.12em 0.12em;
-    margin-left: -0.12em;
-    margin-right: -0.12em;
+    margin-inline: -0.12em;
+    @supports (background-clip: text) {
+      background: ${theme.gradients.gold};
+      background-clip: text;
+      color: transparent;
+    }
+    @media (forced-colors: active) {
+      background: none;
+      color: CanvasText;
+    }
   }
-  h1 em {
-    display: inline-block;
-    padding-inline: 0.08em;
-    margin-inline: -0.08em;
-    font-weight: 400;
-    color: #edc451;
-    background: none;
-    -webkit-text-fill-color: #edc451;
-  }
-  h1 em > span {
-    display: grid;
-    white-space: nowrap;
-  }
-  .title-line > span {
-    grid-area: 1 / 1;
-  }
-  .title-sizer {
-    visibility: hidden;
-  }
-  .title-text {
-    padding: 0.08em 0.12em 0.12em;
-    margin: -0.08em -0.12em -0.12em;
-    color: #edc451;
-    background: ${theme.gradients.gold};
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  ${Eyebrow} {
-    color: #edc451;
+  h1 span {
+    display: block;
   }
   .intro {
-    color: #ffffff;
-    max-width: 390px;
-    font-size: 16px;
+    color: #f5eddf;
+    font-size: clamp(16px, 2.15vw, 25px);
+    margin: 0 0 5px;
+    line-height: 1.35;
+  }
+  .studio-note {
+    color: #cbbba1;
+    font-size: 13px;
+    margin: 0;
+  }
+  .studio-note span {
+    padding-inline: 3px;
   }
   .actions {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
-    gap: 14px;
-    margin-top: 32px;
+    gap: 8px 24px;
+    margin-top: 25px;
+  }
+  .actions .work-link {
+    min-height: 44px;
+    gap: 8px;
+    color: #edc451;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    font-size: 14px;
+    padding: 7px 0;
+    background: none;
+    border: none;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  .actions a::before,
+  .actions button::before {
+    display: none;
+  }
+  .actions .request {
+    background: #060606;
+    border-color: #edc451;
+    color: #fff;
+    padding: 12px 15px;
+    min-height: 44px;
+    letter-spacing: 0.08em;
+  }
+  .actions .request:hover {
+    background: #2a200e;
   }
   .art {
-    position: relative;
-    width: 90%;
-    justify-self: center;
-    border: 2px solid rgba(237, 196, 81, 0.65);
-    padding: 0;
-    transform: rotate(-3deg);
+    overflow: hidden;
+    border: 1px solid #edc451;
+    background: #080706;
   }
-  .art::before {
-    content: "";
-    position: absolute;
-    inset: -2px;
-    border: 2px solid rgba(237, 196, 81, 0.45);
-    transform: rotate(6deg);
-    pointer-events: none;
-  }
-  .paper {
-    background: #060606;
-  }
-  .paper img {
+  .art img {
     width: 100%;
     height: auto;
   }
-  @media (max-width: 900px) {
-    ${Container} {
-      grid-template-columns: 1fr;
-      gap: 65px;
-      min-height: auto;
+  @media (min-width: 901px) {
+    .hero-kicker {
+      display: block;
+      margin-bottom: 22px;
+      color: ${theme.colors.gold};
+      font-size: 12px;
+      line-height: 1.7;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+    }
+    .hero-kicker::before {
+      content: "Independent tattoo artist · Original artwork";
     }
     .art {
-      max-width: 650px;
+      position: relative;
+      justify-self: center;
+      width: 90%;
+      overflow: visible;
+      transform: rotate(-3deg);
+      border: 2px solid rgba(237, 196, 81, 0.72);
+    }
+    .art::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border: 2px solid rgba(237, 196, 81, 0.55);
+      transform: rotate(6deg);
+      pointer-events: none;
+    }
+  }
+  @media (max-width: 720px) {
+    ${Container} {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    h1 {
+      font-size: clamp(40px, 10.4vw, 66px);
+      margin-bottom: 13px;
+    }
+    .actions {
+      margin-top: 15px;
+      gap: 5px 16px;
+    }
+  }
+  @media (max-width: 360px) {
+    .actions {
+      column-gap: 12px;
+    }
+    .actions .work-link {
+      font-size: 13px;
+    }
+    .actions .request {
+      font-size: 11px;
+      padding-inline: 11px;
     }
   }
 `;

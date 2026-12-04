@@ -131,15 +131,17 @@ export function Booking({
         }
       }}
     >
-      <button
-        className="close"
-        type="button"
-        onClick={onClose}
-        aria-label="Close booking form"
-      >
-        ×
-      </button>
-      <h2 id="booking-title">Let’s plan your next piece</h2>
+      <div className="booking-heading">
+        <h2 id="booking-title">Plan your tattoo</h2>
+        <button
+          className="close"
+          type="button"
+          onClick={onClose}
+          aria-label="Close booking form"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
       {done ? (
         <div className="success" role="status">
           <h3>Thank you, your request is received.</h3>
@@ -155,13 +157,13 @@ export function Booking({
       ) : (
         <>
           <p className="intro">
-            A conversation first, or a session in the studio — choose what feels
-            right.
+            Choose a consultation or request a session to try the booking
+            process. No real appointments or messages are created.
           </p>
           <div className="choices" role="group" aria-label="Request type">
             {[
               ["consultation", "Ask for a consultation"],
-              ["session", "Book a session"],
+              ["session", "Request a session"],
             ].map(([value, label]) => (
               <button
                 key={value}

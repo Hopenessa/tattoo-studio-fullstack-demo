@@ -51,8 +51,11 @@ const allowedExt = new Set([
 async function walk(dir) {
   let output = [];
   for (const e of await readdir(join(source, dir), { withFileTypes: true })) {
-    if (skipped.has(e.name)) continue;
     const name = join(dir, e.name);
+    // src/data contains the public fixture catalog, not the runtime database.
+    const demoCatalogDir = name === join("src", "data");
+    if (skipped.has(e.name) && !demoCatalogDir) continue;
+    if (dir === join("src", "data") && e.name !== "portfolio.ts") continue;
     if (e.isSymbolicLink()) throw Error("Symlink not allowed: " + name);
     if (e.isDirectory()) output.push(...(await walk(name)));
     else if (e.isFile() && allowedExt.has(extname(e.name))) output.push(name);

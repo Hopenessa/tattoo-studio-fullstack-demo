@@ -9,19 +9,13 @@ export function Contact({ onBook }: { onBook: () => void }) {
       <Container>
         <div>
           <Eyebrow>04 / Booking information</Eyebrow>
-          <Title>
-            Let’s make
-            <br />
-            something meaningful
-          </Title>
+          <Title>Plan your tattoo</Title>
           <p className="description">
-            Have a question or ready to bring an idea to life? Get in touch to
-            book a consultation or chat about what you have in mind. I’ll get
-            back to you as soon as I can, and I look forward to hearing from
-            you!
+            Try a consultation or session request. All booking and messaging
+            activity stays in this local demo.
           </p>
           <Button as="button" type="button" onClick={onBook}>
-            Consultation & sessions
+            Consultation & session requests
           </Button>
         </div>
         <div className="details">
@@ -42,8 +36,8 @@ export function Contact({ onBook }: { onBook: () => void }) {
           <p className="contact-row">
             <ContactIcon kind="location" />
             <span>
-              {artist.studio}, {artist.location.city}, {artist.location.state},{" "}
-              {artist.location.country}
+              {artist.location.city}, {artist.location.state} · By appointment
+              only
             </span>
           </p>
         </div>

@@ -24,6 +24,10 @@ export const Button = styled.button<{ $visible: boolean }>`
     visibility 250ms,
     background-color 200ms ease;
 
+  @media (max-width: 600px) {
+    display: none;
+  }
+
   &:hover {
     background: #302510;
   }

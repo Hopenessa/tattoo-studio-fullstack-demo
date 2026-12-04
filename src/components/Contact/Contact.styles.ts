@@ -8,10 +8,21 @@ export const Section = styled.section`
 
   ${Container} {
     display: grid;
-    grid-template-columns: 1.3fr 1fr;
-    gap: 80px;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: clamp(30px, 6vw, 80px);
   }
 
+  button {
+    background: #060606;
+    border-color: #edc451;
+    color: #fff;
+  }
+  button::before {
+    display: none;
+  }
+  button:hover {
+    background: #2a200e;
+  }
   .details {
     border-left: 1px solid #61573e;
     padding-left: 50px;
@@ -36,6 +47,8 @@ export const Section = styled.section`
   }
 
   .contact-row a {
+    min-width: 0;
+    overflow-wrap: anywhere;
     text-decoration: none;
   }
 
@@ -54,7 +67,7 @@ export const Section = styled.section`
     max-width: 430px;
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 725px) {
     padding: 65px 0;
     ${Container} {
       grid-template-columns: 1fr;

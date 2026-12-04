@@ -1,261 +1,213 @@
 import { styled } from "styled-components";
 
 export const Section = styled.section`
-  dialog {
-    padding: 44px 20px 20px;
+  padding: clamp(52px, 6vw, 92px) 0;
+  background: #0c0b0a;
+  .selection {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: clamp(24px, 6vw, 88px);
+    align-items: start;
+    margin-top: clamp(28px, 4vw, 56px);
   }
-  dialog .close-artwork {
-    position: absolute;
-    top: 6px;
-    right: 6px;
+  .side-works {
+    display: grid;
+    gap: clamp(20px, 3vw, 36px);
+  }
+  .card {
+    min-width: 0;
+  }
+  .image {
+    display: block;
+    overflow: hidden;
+    width: 100%;
+    padding: 0;
+    border: 1px solid #554632;
+    background: #171412;
+    aspect-ratio: 1.84;
+  }
+  .image:hover {
+    border-color: #e6c78b;
+  }
+  .image:focus-visible {
+    outline-offset: -5px;
+  }
+  .image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .featured .image {
+    aspect-ratio: 5 / 5.2;
+  }
+  .featured .image img {
+    object-position: center;
+  }
+  .card-caption {
+    padding-top: 12px;
+  }
+  .card h3 {
+    font:
+      400 clamp(18px, 2.4vw, 30px) / 1.08 "Tinos",
+      Georgia,
+      serif;
+    color: #f3eadb;
+    margin: 0 0 5px;
+  }
+  .featured h3 {
+    font-size: clamp(26px, 3vw, 38px);
+  }
+  .card p,
+  .viewer-label {
+    color: #edc451;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+  .gallery-actions {
+    margin-top: 34px;
+  }
+  .view-all {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 52px;
+    padding: 10px 0;
+    border: 0;
+    border-block: 1px solid #574831;
+    color: #edc451;
+    background: transparent;
+    text-align: left;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 12px;
+  }
+  .view-all:hover {
+    color: #fff3da;
+  }
+  .view-all span {
+    font-size: 20px;
+  }
+  .archive:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px 22px;
+    margin-top: 28px;
+  }
+  .archive .image {
+    aspect-ratio: 1 / 1;
+  }
+
+  dialog {
+    width: min(950px, calc(100% - 28px));
+    max-height: calc(100dvh - 24px);
+    max-width: calc(100% - 12px);
+    padding: 0;
+    border: 1px solid #645235;
+    background: #100e0c;
+    overflow: auto;
+  }
+  dialog::backdrop {
+    background: #000e;
+  }
+  .viewer-shell {
+    padding: clamp(10px, 2.6vw, 24px);
+  }
+  .viewer-top,
+  .viewer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .artwork-stage {
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
-    float: none;
-    padding: 0;
+    min-height: 0;
+    height: min(66vh, max(120px, calc(100dvh - 154px)));
+    background: #080706;
+    margin-block: 8px 12px;
+    touch-action: pan-y pinch-zoom;
+  }
+  .artwork-stage img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: min(66vh, max(120px, calc(100dvh - 154px)));
     margin: 0;
-    border: 0;
-    background: transparent;
-    color: #edc451;
   }
-  .close-artwork svg {
-    width: 24px;
-    height: 24px;
+  .artwork-stage[data-zoomed="true"] {
+    display: block;
+    overflow: auto;
+    overscroll-behavior: contain;
+    touch-action: auto;
   }
-  dialog .close-artwork:hover {
-    color: #fff;
-  }
-  .artwork-viewer {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) 44px;
-    align-items: center;
-    gap: 16px;
-  }
-  .artwork-viewer img {
+  .artwork-stage[data-zoomed="true"] img {
     width: 100%;
-    height: 65vh;
-    object-fit: contain;
+    min-width: 165%;
+    max-width: none;
+    max-height: none;
   }
-  dialog .artwork-arrow {
+  dialog .zoom-button[aria-pressed="true"] {
+    background: #302619;
+  }
+  .viewer-nav {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  dialog .viewer-button {
     display: grid;
     place-items: center;
     width: 44px;
     height: 44px;
-    float: none;
     padding: 0;
     margin: 0;
-    border: 1px solid #edc451;
-    border-radius: 50%;
-    background: #060606;
+    float: none;
+    border: 1px solid #685637;
+    border-radius: 2px;
     color: #edc451;
+    background: #17130e;
   }
-  dialog .artwork-arrow:hover {
-    background: #302510;
+  dialog .viewer-button:hover {
+    background: #302619;
   }
-  .artwork-arrow svg {
-    width: 24px;
-    height: 24px;
-  }
-  .artwork-caption {
-    text-align: center;
-  }
-  @media (max-width: 600px) {
-    dialog {
-      padding-inline: 8px;
-    }
-    .artwork-viewer {
-      gap: 6px;
-    }
-  }
-  padding: 100px 0;
-  .heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: end;
-    gap: 30px;
-  }
-  .gallery {
-    position: relative;
-    margin: 32px 34px 0;
-  }
-  .controls {
-    position: absolute;
-    inset: -12px -60px;
-    pointer-events: none;
-  }
-  .rail {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 46px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
-  .rail:first-of-type {
-    left: 0;
-  }
-  .rail:last-of-type {
-    right: 0;
-  }
-  .rail::before,
-  .rail::after {
-    content: "";
-    width: 1px;
-    flex: 1;
-    background: linear-gradient(#f7d880, #b87c2c);
-  }
-  .controls button {
-    width: 46px;
-    height: 46px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    border: 1px solid #edc451;
-    color: #edc451;
-    background: #060606;
-    transition: background-color 0.2s;
-    flex-shrink: 0;
-    pointer-events: auto;
-  }
-  .controls button:hover {
-    background: #302510;
-  }
-  .controls svg {
+  .viewer-button svg {
     width: 22px;
     height: 22px;
   }
-  .page-status {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .grid {
-    flex: 0 0 100%;
-    min-width: 0;
+  .artwork-caption {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 22px;
-    margin-top: 0;
-  }
-  .viewport {
-    overflow: hidden;
-  }
-  .track {
-    display: flex;
-    transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .track[data-resetting="true"] {
-    transition: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .track {
-      transition: none;
-    }
-  }
-  .card {
-    position: relative;
+    gap: 4px;
     min-width: 0;
-    aspect-ratio: 1;
-    padding: 1px;
-    background: linear-gradient(135deg, #ffe39a, #eba23e 55%, #f2c44e);
   }
-  .card h3,
-  .card p {
-    position: absolute;
-    left: 16px;
-    right: 12px;
-    z-index: 1;
-    pointer-events: none;
+  .artwork-caption strong {
+    font:
+      400 clamp(19px, 3vw, 29px) / 1 "Tinos",
+      Georgia,
+      serif;
   }
-  .card h3 {
-    bottom: 32px;
-  }
-  .card p {
-    bottom: 8px;
-    margin: 0;
-  }
-  .card::after {
-    content: "";
-    position: absolute;
-    inset: 40% 1px 1px;
-    pointer-events: none;
-    background: linear-gradient(transparent, #000e);
-  }
-  .image {
-    aspect-ratio: 1;
-    height: 100%;
-    background: #24251e;
-    border: 0;
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    padding: 0;
-    color: #ffffff;
-  }
-  .image img {
-    height: 100%;
-    width: 100%;
-    object-fit: cover;
-    object-position: center;
-  }
-  .image:focus-visible {
-    outline: 3px solid #fff0b3;
-    outline-offset: -5px;
-  }
-  .card h3 {
-    font-family: Georgia, serif;
-    font-size: 22px;
-    margin: 19px 0 8px;
-  }
-  .card p {
+  .artwork-caption span {
+    color: #edc451;
     font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.16em;
-    color: #ffffff;
   }
-  @media (max-width: 900px) {
-    .grid {
-      grid-template-columns: repeat(2, 1fr);
+  @media (max-width: 670px) {
+    .selection {
+      grid-template-columns: 1fr;
     }
-  }
-  @media (max-width: 600px) {
-    padding: 70px 0;
-    .heading {
-      display: block;
+    .side-works,
+    .archive:not([hidden]) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px 14px;
     }
-    .grid {
-      gap: 16px;
+    .side-works .image {
+      aspect-ratio: 1 / 1;
     }
-    .card h3 {
-      font-size: 16px;
-      left: 10px;
-    }
-    .card p {
-      font-size: 9px;
-      left: 10px;
-      letter-spacing: 0.05em;
-    }
-    .gallery {
-      margin-inline: 28px;
-    }
-    .controls {
-      left: -42px;
-      right: -42px;
-    }
-    .rail,
-    .controls button {
-      width: 34px;
-    }
-    .controls button {
-      height: 34px;
+    .featured .image {
+      aspect-ratio: 5 / 5.4;
     }
   }
 `;
